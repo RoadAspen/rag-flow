@@ -1,0 +1,7 @@
+packages:
+  # 存放公共库或核心模块（如 packages/utils, packages/ui）
+  - 'packages/*'
+  # 存放独立应用（如 apps/web, apps/api)
+  - 'apps/*'
+  # 排除测试目录或特定文件夹（注意前面的感叹号）
+  - '!**/test/**'
