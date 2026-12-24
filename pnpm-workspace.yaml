@@ -5,3 +5,15 @@ packages:
   - 'apps/*'
   # 排除测试目录或特定文件夹（注意前面的感叹号）
   - '!**/test/**'
+# manual 手动指定哪些依赖进入 Catalog , prefer 优先使用 Catalog，允许不兼容的版本单独声明, strict 强制新增的依赖通过 Catalog 管理，不允许与已有版本范围冲突
+catalogMode: manual
+
+catalog:
+  axios: ^1.23.0
+  dayjs: ^1.11.23
+  typescript: ~7.1.2
+  zod: ^4.6.7
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
