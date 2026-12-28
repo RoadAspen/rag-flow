@@ -1,143 +1,214 @@
+/* 依次加载 Tailwind、动画工具类、shadcn 组件样式和 Geist 字体。 */
 @import 'tailwindcss';
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
 
+/* 祖先带有 .dark 时启用 dark: 前缀，例如 dark:bg-black。下方 .dark 块负责切换变量值。 */
 @custom-variant dark (&:is(.dark *));
+
+/**
+ * CSS 级联层（Cascade Layers）
+ *
+ * 1. 层的优先级由首次声明的顺序决定。
+ * 2. 普通声明中，后声明的层优先级更高。
+ * 3. 不同层之间先比较层级，再考虑选择器权重。
+ * 4. 同一层内部仍遵循 CSS 选择器权重规则。
+ * 5. 未分层的普通样式优先级高于已分层的普通样式。
+ * 6. !important 会反转层级优先顺序。
+ */
 @layer base {
 	html {
 		height: 100vh;
 		width: 100%;
 		overflow: hidden;
-    @apply font-sans;
+		/* @apply 把工具类的样式写进当前选择器，在这里指定全站默认字体。 */
+		@apply font-sans;
 	}
 	body {
 		margin: 0;
 		min-height: 100vh;
 		min-height: 100dvh;
-    @apply bg-background text-foreground;
+		/* 页面底色和正文色会随主题变量切换，无需再写 dark:。 */
+		@apply bg-background text-foreground;
 	}
 
 	#root {
 		min-height: 100vh;
 	}
-  * {
-    @apply border-border outline-ring/50;
+	* {
+		/* 只指定边框色和轮廓色。/50 表示颜色不透明度为 50%。 */
+		@apply border-border outline-ring/50;
 	}
 }
 
-/* 暂时为空, 预设 类名 */
+/* Tailwind 已声明层序 theme → base → components → utilities，下面的空块不会改变顺序。 */
+@layer utilities {
+	/* 放单一用途的样式。普通声明中，这层可覆盖 components 层的默认值。 */
+}
+
+/* 放可复用的组件默认样式，例如卡片的内边距与阴影。 */
 @layer components {
 }
 
+/*
+ * @theme 注册主题变量，Tailwind 按项目实际用到的类名生成 CSS。
+ * --color-名称 可搭配 bg-、text-、border-、ring-、fill-、stroke- 等前缀。行尾列出常用组合。
+ * inline 会把右侧的值直接写进工具类。例如 bg-primary 的背景色是 var(--primary)。
+ * 项目中的 Button 默认使用 bg-primary text-primary-foreground hover:bg-primary/80。
+ */
 @theme inline {
-	--font-heading: var(--font-sans);
-	--font-sans: 'Geist Variable', sans-serif;
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
-	--color-chart-1: var(--chart-1);
-	--color-ring: var(--ring);
-	--color-input: var(--input);
-	--color-border: var(--border);
-	--color-destructive: var(--destructive);
-	--color-accent-foreground: var(--accent-foreground);
-	--color-accent: var(--accent);
-	--color-muted-foreground: var(--muted-foreground);
-	--color-muted: var(--muted);
-	--color-secondary-foreground: var(--secondary-foreground);
-	--color-secondary: var(--secondary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-primary: var(--primary);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-popover: var(--popover);
-	--color-card-foreground: var(--card-foreground);
-	--color-card: var(--card);
-	--color-foreground: var(--foreground);
-	--color-background: var(--background);
-	--radius-sm: calc(var(--radius) * 0.6);
-	--radius-md: calc(var(--radius) * 0.8);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) * 1.4);
-	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
-	--radius-4xl: calc(var(--radius) * 2.6);
+	/* 字体族。字号由 text-sm、text-lg 等类控制。 */
+	--font-heading: var(--font-sans); /* font-heading · 标题字体，当前沿用正文字体 */
+	--font-sans: 'Geist Variable', sans-serif; /* font-sans · 页面默认无衬线字体 */
+
+	/* 侧边栏。菜单高亮用 accent，主要操作用 primary。 */
+	--color-sidebar-ring: var(--sidebar-ring); /* ring-sidebar-ring · 侧边栏控件的焦点光环 */
+	--color-sidebar-border: var(--sidebar-border); /* border-sidebar-border · 侧边栏分隔线 */
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground); /* text-sidebar-accent-foreground · 侧边栏高亮项的文字和图标 */
+	--color-sidebar-accent: var(--sidebar-accent); /* bg-sidebar-accent · 侧边栏当前项或悬停项的底色 */
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground); /* text-sidebar-primary-foreground · 侧边栏主操作的文字和图标 */
+	--color-sidebar-primary: var(--sidebar-primary); /* bg-sidebar-primary · 侧边栏主操作底色 */
+	--color-sidebar-foreground: var(--sidebar-foreground); /* text-sidebar-foreground · 普通菜单文字和图标 */
+	--color-sidebar: var(--sidebar); /* bg-sidebar · 侧边栏底色 */
+
+	/* 图表。SVG 用 fill 改填充、stroke 改线条，图例色块也可用 bg-chart-1。 */
+	--color-chart-5: var(--chart-5); /* fill-chart-5、stroke-chart-5 · 图表第 5 组数据 */
+	--color-chart-4: var(--chart-4); /* fill-chart-4、stroke-chart-4 · 图表第 4 组数据 */
+	--color-chart-3: var(--chart-3); /* fill-chart-3、stroke-chart-3 · 图表第 3 组数据 */
+	--color-chart-2: var(--chart-2); /* fill-chart-2、stroke-chart-2 · 图表第 2 组数据 */
+	--color-chart-1: var(--chart-1); /* fill-chart-1、stroke-chart-1 · 图表第 1 组数据 */
+
+	/* 焦点与边框。颜色和宽度分开指定，如 border border-input、focus-visible:ring-2 focus-visible:ring-ring。 */
+	--color-ring: var(--ring); /* ring-ring、outline-ring/50 · 键盘聚焦时的光环和轮廓 */
+	--color-input: var(--input); /* border-input · 输入框等表单控件的边框 */
+	--color-border: var(--border); /* border-border · 通用边框和分隔线 */
+
+	/* 操作与反馈。/10 表示使用该颜色的 10% 不透明度。 */
+	--color-destructive: var(--destructive); /* text-destructive、bg-destructive/10 · 删除操作、错误提示 */
+	--color-accent-foreground: var(--accent-foreground); /* hover:text-accent-foreground · 强调背景上的文字和图标 */
+	--color-accent: var(--accent); /* hover:bg-accent · 菜单项悬停或选中时的底色 */
+
+	/* 弱化内容与按钮。注意 text-primary 和 text-primary-foreground 取的是两种颜色。 */
+	--color-muted-foreground: var(--muted-foreground); /* text-muted-foreground · 辅助文字，如更新时间 */
+	--color-muted: var(--muted); /* bg-muted · 弱化区域底色，如占位块 */
+	--color-secondary-foreground: var(--secondary-foreground); /* text-secondary-foreground · 次要按钮上的文字和图标 */
+	--color-secondary: var(--secondary); /* bg-secondary · 次要按钮底色，如“取消” */
+	--color-primary-foreground: var(--primary-foreground); /* text-primary-foreground · 主按钮上的文字和图标 */
+	--color-primary: var(--primary); /* bg-primary、text-primary · 主按钮底色、链接文字 */
+
+	/* 页面、卡片和浮层。背景与前景成对使用。 */
+	--color-popover-foreground: var(--popover-foreground); /* text-popover-foreground · 浮层里的文字和图标 */
+	--color-popover: var(--popover); /* bg-popover · 下拉菜单、浮层的底色 */
+	--color-card-foreground: var(--card-foreground); /* text-card-foreground · 卡片上的标题和正文 */
+	--color-card: var(--card); /* bg-card · 卡片底色，如知识库卡片 */
+	--color-foreground: var(--foreground); /* text-foreground · 页面正文和默认图标 */
+	--color-background: var(--background); /* bg-background · 页面底色 */
+
+	/* 圆角。改 :root 中的 --radius 会按比例调整以下七档圆角。 */
+	--radius-sm: calc(var(--radius) * 0.6); /* rounded-sm · 0.6 倍 */
+	--radius-md: calc(var(--radius) * 0.8); /* rounded-md · 0.8 倍 */
+	--radius-lg: var(--radius); /* rounded-lg · 基准值，Button 默认使用 */
+	--radius-xl: calc(var(--radius) * 1.4); /* rounded-xl · 1.4 倍 */
+	--radius-2xl: calc(var(--radius) * 1.8); /* rounded-2xl · 1.8 倍 */
+	--radius-3xl: calc(var(--radius) * 2.2); /* rounded-3xl · 2.2 倍 */
+	--radius-4xl: calc(var(--radius) * 2.6); /* rounded-4xl · 2.6 倍 */
 }
 
+/*
+ * 默认主题。调色时改这里的值，组件继续使用上面注册的类名。
+ * oklch(L C H / A) 依次表示明度、彩度、色相角和可选的不透明度。C 为 0 时呈灰阶。
+ * 带 -foreground 的颜色用于同名背景上的内容，例如 --card 和 --card-foreground。
+ */
 :root {
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
-	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
-	--radius: 0.625rem;
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.145 0 0);
-	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
-	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	/* 页面、卡片与浮层 */
+	--background: oklch(1 0 0); /* 页面底色 */
+	--foreground: oklch(0.145 0 0); /* 页面正文和默认图标 */
+	--card: oklch(1 0 0); /* 卡片底色，如知识库卡片 */
+	--card-foreground: oklch(0.145 0 0); /* 卡片上的标题和正文 */
+	--popover: oklch(1 0 0); /* 下拉菜单、浮层的底色 */
+	--popover-foreground: oklch(0.145 0 0); /* 浮层里的文字和图标 */
+
+	/* 按钮与交互状态 */
+	--primary: oklch(0.205 0 0); /* 主按钮底色、链接文字 */
+	--primary-foreground: oklch(0.985 0 0); /* 主按钮上的文字和图标 */
+	--secondary: oklch(0.97 0 0); /* 次要按钮底色，如“取消” */
+	--secondary-foreground: oklch(0.205 0 0); /* 次要按钮上的文字和图标 */
+	--muted: oklch(0.97 0 0); /* 弱化区域底色，如占位块 */
+	--muted-foreground: oklch(0.556 0 0); /* 辅助文字，如更新时间 */
+	--accent: oklch(0.97 0 0); /* 菜单项悬停或选中时的底色 */
+	--accent-foreground: oklch(0.205 0 0); /* 强调背景上的文字和图标 */
+	--destructive: oklch(0.577 0.245 27.325); /* 删除操作、错误提示 */
+
+	/* 边框与焦点 */
+	--border: oklch(0.922 0 0); /* 通用边框和分隔线 */
+	--input: oklch(0.922 0 0); /* 输入框等表单控件的边框 */
+	--ring: oklch(0.708 0 0); /* 键盘聚焦时的光环和轮廓 */
+
+	/* 图表配色，序号由图表组件分配 */
+	--chart-1: oklch(0.87 0 0); /* 图表第 1 组数据 */
+	--chart-2: oklch(0.556 0 0); /* 图表第 2 组数据 */
+	--chart-3: oklch(0.439 0 0); /* 图表第 3 组数据 */
+	--chart-4: oklch(0.371 0 0); /* 图表第 4 组数据 */
+	--chart-5: oklch(0.269 0 0); /* 图表第 5 组数据 */
+
+	/* 圆角 */
+	--radius: 0.625rem; /* rounded-lg 的基准圆角，根字号为 16px 时等于 10px */
+
+	/* 侧边栏 */
+	--sidebar: oklch(0.985 0 0); /* 侧边栏底色 */
+	--sidebar-foreground: oklch(0.145 0 0); /* 普通菜单文字和图标 */
+	--sidebar-primary: oklch(0.205 0 0); /* 侧边栏主操作底色 */
+	--sidebar-primary-foreground: oklch(0.985 0 0); /* 侧边栏主操作的文字和图标 */
+	--sidebar-accent: oklch(0.97 0 0); /* 侧边栏当前项或悬停项的底色 */
+	--sidebar-accent-foreground: oklch(0.205 0 0); /* 侧边栏高亮项的文字和图标 */
+	--sidebar-border: oklch(0.922 0 0); /* 侧边栏分隔线 */
+	--sidebar-ring: oklch(0.708 0 0); /* 侧边栏控件的焦点光环 */
 }
 
+/*
+ * 深色主题。给 <html> 加上 dark 类即可全站切换，下方同名变量会覆盖默认值。
+ * 类名保持不变，例如 bg-card 仍读取 --card。未覆盖的 --radius 继续沿用默认值。
+ */
 .dark {
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);
-	--destructive: oklch(0.704 0.191 22.216);
-	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
-	--ring: oklch(0.556 0 0);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.488 0.243 264.376);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
+	/* 页面、卡片与浮层 */
+	--background: oklch(0.145 0 0); /* 页面底色 */
+	--foreground: oklch(0.985 0 0); /* 页面正文和默认图标 */
+	--card: oklch(0.205 0 0); /* 卡片底色，如知识库卡片 */
+	--card-foreground: oklch(0.985 0 0); /* 卡片上的标题和正文 */
+	--popover: oklch(0.205 0 0); /* 下拉菜单、浮层的底色 */
+	--popover-foreground: oklch(0.985 0 0); /* 浮层里的文字和图标 */
+
+	/* 按钮与交互状态 */
+	--primary: oklch(0.922 0 0); /* 主按钮底色、链接文字 */
+	--primary-foreground: oklch(0.205 0 0); /* 主按钮上的文字和图标 */
+	--secondary: oklch(0.269 0 0); /* 次要按钮底色，如“取消” */
+	--secondary-foreground: oklch(0.985 0 0); /* 次要按钮上的文字和图标 */
+	--muted: oklch(0.269 0 0); /* 弱化区域底色，如占位块 */
+	--muted-foreground: oklch(0.708 0 0); /* 辅助文字，如更新时间 */
+	--accent: oklch(0.269 0 0); /* 菜单项悬停或选中时的底色 */
+	--accent-foreground: oklch(0.985 0 0); /* 强调背景上的文字和图标 */
+	--destructive: oklch(0.704 0.191 22.216); /* 删除操作、错误提示 */
+
+	/* 边框与焦点 */
+	--border: oklch(1 0 0 / 10%); /* 通用边框和分隔线 */
+	--input: oklch(1 0 0 / 15%); /* 输入框等表单控件的边框 */
+	--ring: oklch(0.556 0 0); /* 键盘聚焦时的光环和轮廓 */
+
+	/* 图表配色，序号由图表组件分配 */
+	--chart-1: oklch(0.87 0 0); /* 图表第 1 组数据 */
+	--chart-2: oklch(0.556 0 0); /* 图表第 2 组数据 */
+	--chart-3: oklch(0.439 0 0); /* 图表第 3 组数据 */
+	--chart-4: oklch(0.371 0 0); /* 图表第 4 组数据 */
+	--chart-5: oklch(0.269 0 0); /* 图表第 5 组数据 */
+
+	/* 侧边栏 */
+	--sidebar: oklch(0.205 0 0); /* 侧边栏底色 */
+	--sidebar-foreground: oklch(0.985 0 0); /* 普通菜单文字和图标 */
+	--sidebar-primary: oklch(0.488 0.243 264.376); /* 侧边栏主操作底色 */
+	--sidebar-primary-foreground: oklch(0.985 0 0); /* 侧边栏主操作的文字和图标 */
+	--sidebar-accent: oklch(0.269 0 0); /* 侧边栏当前项或悬停项的底色 */
+	--sidebar-accent-foreground: oklch(0.985 0 0); /* 侧边栏高亮项的文字和图标 */
+	--sidebar-border: oklch(1 0 0 / 10%); /* 侧边栏分隔线 */
+	--sidebar-ring: oklch(0.556 0 0); /* 侧边栏控件的焦点光环 */
 }

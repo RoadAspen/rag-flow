@@ -7,7 +7,7 @@ import './globals.css';
  */
 export default function RootLayout(): JSX.Element {
 	return (
-		<div className="min-h-screen bg-slate-50">
+		<div className="min-h-screen  bg-background">
 			<Outlet />
 		</div>
 	);
